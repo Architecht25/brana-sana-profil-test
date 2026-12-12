@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import {
   DALTON, FREQ, WHO5_ITEMS, WHO5_SCALE, HD_TYPES, MENTION_SYMBOLIQUE, CONTEXTE_CHEMIN,
-  ACTIVITES, FICHE_ESSAI, INTERET,
+  ACTIVITES, INTERET,
 } from "./data.js";
 import {
   calcLifeNumber, contexteChemin, classement, niveau, NIVEAU_LABEL, isComplete, prioritesParDefaut,
   who5Pourcentage, who5Bas, planQuatreSemaines, construireFichier, verifierFichier, comparer,
 } from "./logic.js";
 import { genererPdf } from "./pdf.js";
+import { Fait, Carnet } from "./Carnet.jsx";
+import { lireEtat, garderEtat, lireCarnet, garderCarnet, toutEffacer } from "./stockage.js";
 
 // ─── PALETTE (charte douceur / harmonie) ───────────────────────────────────
 const TXT = "#2D2A26";
@@ -273,13 +275,14 @@ function telecharger(nomFichier, objet) {
   URL.revokeObjectURL(url);
 }
 
-function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRestart }) {
+function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve, onRetest, onEffacer }) {
   const retest = Boolean(baseline);
   const classe = classement(answers);
   const pct = who5Pourcentage(who5);
-  const [priorites, setPriorites] = useState(() => (retest ? baseline.priorites : prioritesParDefaut(answers)));
+  const [priorites, setPriorites] = useState(() => sauve?.priorites ?? (retest ? baseline.priorites : prioritesParDefaut(answers)));
   const [pdfEtat, setPdfEtat] = useState("idle");
-  const [interet, setInteret] = useState({ numerologie: null, humanDesign: null });
+  const [interet, setInteret] = useState(() => sauve?.interet ?? baseline?.interet ?? { numerologie: null, humanDesign: null });
+  const [carnet, setCarnet] = useState(lireCarnet);
   const symbActif = retest ? baseline.symbolique : symbolique;
 
   // Choisir une forme non retenue remplace la plus ancienne des deux priorités.
@@ -288,8 +291,21 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
   }
   const prioritesValides = priorites;
   const { semaines, piste } = planQuatreSemaines(prioritesValides, symbActif);
-  const fichier = construireFichier({ moment, prenom, answers, who5, priorites: prioritesValides, symbolique: symbActif, interet });
+  const fichier = construireFichier({ moment, prenom, answers, who5, priorites: prioritesValides, symbolique: symbActif, interet, carnet });
   const diff = retest ? comparer(baseline, fichier) : null;
+
+  // Le plan est gardé sur l'appareil pour le retrouver à la prochaine visite.
+  const [garde, setGarde] = useState(true);
+  useEffect(() => {
+    setGarde(garderEtat({ prenom, answers, who5, priorites, symbolique: symbActif, baseline, moment, interet }));
+  }, [priorites, interet]);
+
+  function majCarnet(c) { setCarnet(c); setGarde(garderCarnet(c)); }
+  const ajouter = (exercice, ressenti, mot) =>
+    majCarnet([...carnet, { id: Date.now(), date: new Date().toISOString(), exercice, ressenti, mot }]);
+
+  // Point de départ d'un re-test : le premier passage, sans le carnet.
+  const depart = baseline ?? { ...fichier, carnet: [] };
 
   function pdf() {
     if (!window.jspdf) { setPdfEtat("error"); return; }
@@ -354,6 +370,8 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
         </div>
       )}
 
+      <Carnet carnet={carnet} onRetirer={id => majCarnet(carnet.filter(e => e.id !== id))} />
+
       <div style={{ marginBottom: 20 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: BLEU, marginBottom: 10 }}>Votre plan de 4 semaines, à la maison</div>
         {semaines.map(s => (
@@ -365,6 +383,7 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
                 • {a.t}{a.d ? ` · ${a.d} min` : ""}{a.note ? <span style={{ color: TXT2 }}> — {a.note}</span> : null}
                 {a.info && <Info texte={a.info} />}
                 {a.guide && <Guide etapes={a.guide} />}
+                <Fait exercice={a.t} onAjout={ajouter} />
               </div>
             ))}
           </div>
@@ -383,15 +402,12 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
                 • {a.t}{a.d ? ` · ${a.d} min` : ""}
                 {a.info && <Info texte={a.info} />}
                 {a.guide && <Guide etapes={a.guide} />}
+                <Fait exercice={a.t} onAjout={ajouter} />
               </div>
             ))}
           </details>
         ))}
       </div>
-
-      <Carte c={BLEU} bg={SURF1} titre="Après chaque essai, notez en 2 minutes">
-        {FICHE_ESSAI.map(q => <div key={q}>• {q}</div>)}
-      </Carte>
 
       {piste && (
         <div style={{ marginBottom: 20 }}>
@@ -407,11 +423,13 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
         </div>
       )}
 
-      {!retest && (
-        <Carte c={BLEU} bg={SURF1} titre="Rendez-vous">
-          Re-test à J7 (fin de la semaine 1) et à J28. Téléchargez votre fichier ci-dessous, gardez-le, et rechargez-le au re-test.
-        </Carte>
-      )}
+      <Carte c={BLEU} bg={SURF1} titre="Rendez-vous">
+        Re-test à J7 (fin de la semaine 1) et à J28. Votre plan et votre carnet restent sur cet appareil ; téléchargez aussi votre fichier pour ne pas les perdre.
+        <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+          <Btn variante="doux" onClick={() => onRetest(depart, "J7")}>Re-test J7</Btn>
+          <Btn variante="doux" onClick={() => onRetest(depart, "J28")}>Re-test J28</Btn>
+        </div>
+      </Carte>
 
       <div style={{ margin: "20px 0" }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: SYMB.c, marginBottom: 8 }}>Une question pour finir (facultative)</div>
@@ -428,7 +446,8 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
       </div>
       {pdfEtat === "error" && <p role="alert" style={{ textAlign: "center", fontSize: 13, color: "#8A5A00" }}>Le moteur PDF ne s'est pas chargé, réessayez dans un instant.</p>}
 
-      <Btn variante="doux" onClick={onRestart} style={{ marginTop: 8 }}>Recommencer</Btn>
+      {!garde && <p role="alert" style={{ fontSize: 13, color: "#8A5A00" }}>Cet appareil ne permet pas de garder vos données : téléchargez votre fichier avant de fermer la page.</p>}
+      <Btn variante="doux" onClick={onEffacer} style={{ marginTop: 8 }}>Tout effacer et recommencer</Btn>
       <Mention>Braña Sana est un projet pilote de bien-être. Il ne remplace ni un avis médical ni un soin.</Mention>
     </div>
   );
@@ -439,14 +458,15 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
 const VIDE_SYMB = { actif: false, birthdate: "", hdType: "" };
 
 export default function BranaSanaApp() {
-  const [etape, setEtape] = useState("intro"); // intro | dalton | who5 | symbolique | resultats
-  const [prenom, setPrenom] = useState("");
+  const [sauve, setSauve] = useState(lireEtat);
+  const [etape, setEtape] = useState(sauve ? "resultats" : "intro"); // intro | dalton | who5 | symbolique | resultats
+  const [prenom, setPrenom] = useState(sauve?.prenom ?? "");
   const [consent, setConsent] = useState(false);
-  const [answers, setAnswers] = useState({});
-  const [who5, setWho5] = useState([null, null, null, null, null]);
+  const [answers, setAnswers] = useState(sauve?.answers ?? {});
+  const [who5, setWho5] = useState(sauve?.who5 ?? [null, null, null, null, null]);
   const [symb, setSymb] = useState(VIDE_SYMB);
-  const [baseline, setBaseline] = useState(null);
-  const [moment, setMoment] = useState("J0");
+  const [baseline, setBaseline] = useState(sauve?.baseline ?? null);
+  const [moment, setMoment] = useState(sauve?.moment ?? "J0");
 
   useEffect(() => {
     if (window.jspdf) return;
@@ -464,19 +484,24 @@ export default function BranaSanaApp() {
     setEtape(etapes[Math.min(idx + 1, etapes.length - 1)]);
   }
   function retour() {
+    // Abandon d'un re-test : on revient au plan gardé.
+    if (idx <= 0 && lireEtat()) { window.location.reload(); return; }
     if (idx <= 0) { setBaseline(null); setMoment("J0"); setEtape("intro"); }
     else setEtape(etapes[idx - 1]);
   }
   function demarrerRetest(data, m) {
-    setBaseline(data); setMoment(m); setPrenom(data.prenom ?? ""); setConsent(true);
+    setSauve(null); setBaseline(data); setMoment(m);
+    if (data.carnet?.length && !lireCarnet().length) garderCarnet(data.carnet); setPrenom(data.prenom ?? ""); setConsent(true);
     setAnswers({}); setWho5([null, null, null, null, null]); setEtape("dalton");
   }
-  function recommencer() {
+  function effacer() {
+    if (!window.confirm("Effacer votre plan et votre carnet de cet appareil ?")) return;
+    toutEffacer(); setSauve(null);
     setEtape("intro"); setPrenom(""); setConsent(false); setAnswers({}); setWho5([null, null, null, null, null]);
     setSymb(VIDE_SYMB); setBaseline(null); setMoment("J0");
   }
 
-  const symbolique = symb.actif
+  const symbolique = sauve ? sauve.symbolique : symb.actif
     ? { actif: true, lifeNumber: calcLifeNumber(symb.birthdate), hdType: symb.hdType || null }
     : { actif: false };
 
@@ -491,7 +516,7 @@ export default function BranaSanaApp() {
       {etape === "symbolique" && <Symbolique symb={symb} setSymb={setSymb} onNext={suite} onBack={retour} />}
       {etape === "resultats" && isComplete(answers) && (
         <Resultats prenom={prenom} answers={answers} who5={who5} symbolique={symbolique}
-          baseline={baseline} moment={moment} onRestart={recommencer} />
+          baseline={baseline} moment={moment} sauve={sauve} onRetest={demarrerRetest} onEffacer={effacer} />
       )}
     </div>
   );

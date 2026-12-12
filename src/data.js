@@ -99,12 +99,10 @@ export const ACTIVITES = {
   ],
 };
 
-export const FICHE_ESSAI = [
-  "Pratique et durée réelle",
-  "Ce qui a marché",
-  "Ce qui n'a pas marché",
-  "Je la garde : oui / non",
-  "Énergie et humeur après",
+export const RESSENTIS = [
+  { id: "mieux", label: "Mieux" },
+  { id: "pareil", label: "Pareil" },
+  { id: "moins", label: "Moins bien" },
 ];
 
 export const INTERET = ["Pas du tout", "Un peu", "Beaucoup"];
