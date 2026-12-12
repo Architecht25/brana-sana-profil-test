@@ -105,6 +105,14 @@ export const RESSENTIS = [
   { id: "moins", label: "Moins bien" },
 ];
 
+// Questions du bilan de fin de programme (jour 28).
+export const BILAN = [
+  { id: "servi", q: "Qu'est-ce qui vous a servi ?" },
+  { id: "pese", q: "Qu'est-ce qui vous a pesé ?" },
+  { id: "garde", q: "Que gardez-vous ?" },
+  { id: "changer", q: "Que changeriez-vous ?" },
+];
+
 export const INTERET = ["Pas du tout", "Un peu", "Beaucoup"];
 
 // Formes de repos volontaire, d'après Pang (marche, sieste) et le « deep play ».

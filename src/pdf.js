@@ -1,8 +1,8 @@
-import { DALTON, ACTIVITES, PANG, MENTION_SYMBOLIQUE } from "./data.js";
+import { DALTON, ACTIVITES, PANG, BILAN, MENTION_SYMBOLIQUE } from "./data.js";
 import { classement, niveau, NIVEAU_LABEL, who5Pourcentage, planQuatreSemaines } from "./logic.js";
 
 // Génère le PDF du plan. jsPDF est passé en paramètre (chargé depuis cdnjs par l'app).
-export function genererPdf(jsPDF, { prenom, answers, who5, priorites, symbolique, moment }) {
+export function genererPdf(jsPDF, { prenom, answers, who5, priorites, symbolique, moment, bilan }) {
   const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
   const M = 20, W = 170, BAS = 280;
   let y = 0;
@@ -85,6 +85,12 @@ export function genererPdf(jsPDF, { prenom, answers, who5, priorites, symbolique
     para(MENTION_SYMBOLIQUE, { couleur: [74, 20, 140] });
     piste.forEach(l => para(`•  ${l.source} — ${l.contexte ? `${l.contexte} ` : ""}Piste de repos : ${l.pratique}`));
     y += 2;
+  }
+
+  if (BILAN.some(b => bilan?.[b.id])) {
+    titre("VOTRE BILAN");
+    BILAN.forEach(b => { if (bilan[b.id]) para(`${b.q} ${bilan[b.id]}`); });
+    y += 3;
   }
 
   // Mentions
