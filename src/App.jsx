@@ -127,6 +127,10 @@ function Intro({ prenom, setPrenom, consent, setConsent, onStart, onRetest }) {
           Programme pilote de repos, sur 4 semaines : un petit questionnaire, un plan à faire chez soi, puis un re-test pour voir ce qui a changé.
         </p>
         <p style={{ margin: 0, fontSize: 13, color: MUTED }}>Environ 8 minutes · réponses gardées sur votre appareil</p>
+        <details style={{ marginTop: 12, fontSize: 14, color: TXT2, lineHeight: 1.6 }}>
+          <summary style={{ cursor: "pointer", color: BLEU }}>Pourquoi cette application ?</summary>
+          <p style={{ margin: "8px 0 0" }}>J'ai créé Braña Sana parce que j'aurais eu besoin d'apprendre à me reposer plus tôt.</p>
+        </details>
       </div>
 
       <label style={{ display: "block", fontSize: 14, color: TXT2, marginBottom: 8 }}>Prénom</label>
