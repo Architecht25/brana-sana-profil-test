@@ -247,6 +247,15 @@ function MessageBienEtre({ pct }) {
   );
 }
 
+function Info({ texte }) {
+  return (
+    <details style={{ margin: "4px 0 4px 10px", fontSize: 13, color: TXT2, lineHeight: 1.5 }}>
+      <summary style={{ cursor: "pointer", color: BLEU }}>C'est quoi ?</summary>
+      <p style={{ margin: "6px 0" }}>{texte}</p>
+    </details>
+  );
+}
+
 function Guide({ etapes }) {
   return (
     <details style={{ margin: "4px 0 4px 10px", fontSize: 13, color: TXT2, lineHeight: 1.5 }}>
@@ -354,6 +363,7 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
             {s.actions.map((a, i) => (
               <div key={i} style={{ fontSize: 14, color: TXT, lineHeight: 1.5, padding: "3px 0" }}>
                 • {a.t}{a.d ? ` · ${a.d} min` : ""}{a.note ? <span style={{ color: TXT2 }}> — {a.note}</span> : null}
+                {a.info && <Info texte={a.info} />}
                 {a.guide && <Guide etapes={a.guide} />}
               </div>
             ))}
@@ -371,6 +381,7 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
             {ACTIVITES[x.id].map(a => (
               <div key={a.t} style={{ fontSize: 14, color: TXT, lineHeight: 1.5, padding: "3px 0" }}>
                 • {a.t}{a.d ? ` · ${a.d} min` : ""}
+                {a.info && <Info texte={a.info} />}
                 {a.guide && <Guide etapes={a.guide} />}
               </div>
             ))}

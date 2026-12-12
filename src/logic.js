@@ -87,7 +87,7 @@ export function planQuatreSemaines(priorites, symbolique) {
     {
       titre: "Semaine 3 · Les formes de repos volontaire",
       consigne: "Une marche, une sieste ou une pause, et un moment de deep play (d'après Pang). Ce sont des repos actifs : choisis, pas subis.",
-      actions: [...PANG.map(p => ({ t: p.t, d: p.d, note: p.note })), pick(A2, 1)],
+      actions: [...PANG.map(p => ({ t: p.t, d: p.d, note: p.note, info: p.info })), pick(A2, 1)],
     },
     {
       titre: "Semaine 4 · Choisir ce qu'on garde",

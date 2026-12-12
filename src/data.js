@@ -35,7 +35,7 @@ export const WHO5_SCALE = ["Jamais", "De temps en temps", "Moins de la moitié d
 
 // Activités faisables chez soi (durée en minutes).
 // Proposé sous trois formes de repos : sensoriel, mental et spirituel.
-const BAIN_DE_FORET = { t: "Bain de forêt (mini-guide)", d: 60, guide: [
+const BAIN_DE_FORET = { t: "Bain de forêt (mini-guide)", info: "Le shinrin-yoku, né au Japon, est une immersion lente en forêt, attentive aux sens. Ce n'est pas une randonnée. Des études observent moins de tension à court terme ; l'effet placebo peut y contribuer.", d: 60, guide: [
   "Choisissez un bois ou un parc que vous connaissez, et prévenez quelqu'un si vous y allez seul(e).",
   "Téléphone en mode avion ou rangé. Pas de distance ni de performance à atteindre.",
   "Arrêtez-vous à l'entrée : trois respirations, puis avancez très lentement.",
@@ -47,18 +47,18 @@ const BAIN_DE_FORET = { t: "Bain de forêt (mini-guide)", d: 60, guide: [
 export const ACTIVITES = {
   physique: [
     { t: "Étirements doux au réveil", d: 10 },
-    { t: "Yoga doux (cours ou vidéo), sans forcer", d: 15 },
-    { t: "NSDR / yoga nidra : suivre un enregistrement, allongé(e)", d: 20 },
+    { t: "Yoga doux (cours ou vidéo), sans forcer", info: "Des postures simples et lentes, avec la respiration, sans chercher la performance. Des études suggèrent que le yoga peut améliorer le sommeil, avec des preuves encore fragiles. Arrêtez en cas de douleur.", d: 15 },
+    { t: "NSDR / yoga nidra : suivre un enregistrement, allongé(e)", info: "NSDR veut dire « repos profond sans sommeil » : allongé(e), on suit une voix qui guide l'attention à travers le corps et la respiration. Le terme recouvre notamment le yoga nidra, et des études sur celui-ci observent une baisse du stress et de l'anxiété.", d: 20 },
     { t: "Douche ou bain chaud, sans rien faire d'autre", d: 20 },
     { t: "Marche lente dehors, sans écran", d: 20 },
     { t: "Coucher à heure fixe, 3 soirs dans la semaine", d: 0 },
   ],
   mental: [
-    { t: "Cohérence cardiaque : inspirer 5 s, expirer 5 s", d: 5 },
+    { t: "Cohérence cardiaque : inspirer 5 s, expirer 5 s", info: "Une respiration lente et régulière, environ six cycles par minute, assis(e). Ce qu'on cherche : se poser quelques minutes. Arrêtez si la tête tourne.", d: 5 },
     { t: "Écrire 5 lignes de ce qui tourne dans la tête, avant le coucher", d: 5 },
-    { t: "Pause sans programme (niksen) : regarder par la fenêtre", d: 15 },
-    { t: "Méditation de pleine conscience : suivre sa respiration, assis(e)", d: 10 },
-    { t: "Méditation guidée « balayage du corps » (body scan)", d: 15 },
+    { t: "Pause sans programme (niksen) : regarder par la fenêtre", info: "Niksen est un mot néerlandais pour « ne rien faire », sans but ni écran. Ce qu'on cherche : laisser l'esprit vagabonder sans rien produire.", d: 15 },
+    { t: "Méditation de pleine conscience : suivre sa respiration, assis(e)", info: "Porter son attention sur la respiration et y revenir, sans se juger, chaque fois que l'esprit part. Ce qu'on cherche : remarquer ses pensées sans les suivre.", d: 10 },
+    { t: "Méditation guidée « balayage du corps » (body scan)", info: "Une voix vous fait passer en revue le corps, zone par zone, pour sentir sans rien changer. Ce qu'on cherche : quitter un moment le fil des pensées.", d: 15 },
     { t: "Demi-journée de silence, chez soi ou dehors (facultatif)", d: 0 },
     BAIN_DE_FORET,
   ],
@@ -113,7 +113,7 @@ export const INTERET = ["Pas du tout", "Un peu", "Beaucoup"];
 export const PANG = [
   { id: "marche", t: "Marche volontaire", d: 30, note: "Dehors, sans écran ni objectif de performance." },
   { id: "sieste", t: "Sieste courte ou pause allongée", d: 20, note: "Sans culpabiliser ; si le sommeil ne vient pas, le calme suffit." },
-  { id: "deep", t: "Deep play", d: 60, note: "Une activité absorbante, exigeante mais plaisante, loin du travail (sport, atelier manuel, instrument)." },
+  { id: "deep", t: "Deep play", info: "Un jeu sérieux : une activité qui absorbe entièrement, demande un effort et fait plaisir. Ce qu'on cherche : penser à autre chose qu'au travail.", d: 60, note: "Une activité absorbante, exigeante mais plaisante, loin du travail (sport, atelier manuel, instrument)." },
 ];
 
 // Option symbolique : jamais une recommandation de santé.
