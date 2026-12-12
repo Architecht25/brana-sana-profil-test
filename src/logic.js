@@ -76,7 +76,7 @@ export function planQuatreSemaines(priorites, symbolique) {
   const semaines = [
     {
       titre: "Semaine 1 · Observer",
-      consigne: `Deux petites pratiques pour votre première priorité (${label(p1)}). Après chacune, notez 30 secondes : énergie, humeur. En fin de semaine (J7) : re-test court.`,
+      consigne: `Deux petites pratiques pour votre première priorité (${label(p1)}). Après chacune, 30 secondes dans votre carnet : « Je l'ai fait ». En fin de semaine (J7) : re-test court.`,
       actions: [pick(A1, 0), pick(A1, 1)],
     },
     {
@@ -120,7 +120,7 @@ export function pisteSymbolique(symbolique) {
 
 // ─── Export / import et comparaison ────────────────────────────────────────
 
-export function construireFichier({ moment, prenom, answers, who5, priorites, symbolique, interet }) {
+export function construireFichier({ moment, prenom, answers, who5, priorites, symbolique, interet, carnet }) {
   return {
     app: "brana-sana-pilote",
     version: 1,
@@ -135,6 +135,7 @@ export function construireFichier({ moment, prenom, answers, who5, priorites, sy
       : { actif: false },
     // Intérêt déclaré pour les deux thématiques symboliques (null = sans réponse).
     interet: { numerologie: interet?.numerologie ?? null, humanDesign: interet?.humanDesign ?? null },
+    carnet: carnet ?? [],
   };
 }
 
@@ -158,4 +159,16 @@ export function comparer(avant, maintenant) {
   const wa = who5Pourcentage(avant.who5);
   const wb = who5Pourcentage(maintenant.who5);
   return { formes, who5: { avant: wa, maintenant: wb, ecart: wb - wa } };
+}
+
+// Carnet : essais regroupés par exercice, ceux qui ont le plus souvent fait du bien en premier.
+export function bilanCarnet(carnet) {
+  const par = new Map();
+  carnet.forEach(e => {
+    const b = par.get(e.exercice) ?? { exercice: e.exercice, total: 0, mieux: 0 };
+    b.total += 1;
+    if (e.ressenti === "mieux") b.mieux += 1;
+    par.set(e.exercice, b);
+  });
+  return [...par.values()].sort((a, b) => b.mieux - a.mieux || b.total - a.total);
 }

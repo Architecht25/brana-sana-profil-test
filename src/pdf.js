@@ -1,4 +1,4 @@
-import { DALTON, ACTIVITES, PANG, FICHE_ESSAI, MENTION_SYMBOLIQUE } from "./data.js";
+import { DALTON, ACTIVITES, PANG, MENTION_SYMBOLIQUE } from "./data.js";
 import { classement, niveau, NIVEAU_LABEL, who5Pourcentage, planQuatreSemaines } from "./logic.js";
 
 // Génère le PDF du plan. jsPDF est passé en paramètre (chargé depuis cdnjs par l'app).
@@ -75,7 +75,8 @@ export function genererPdf(jsPDF, { prenom, answers, who5, priorites, symbolique
   PANG.filter(x => x.info).forEach(x => para(`${x.t} : ${x.info}`, { couleur: [90, 90, 90] }));
 
   titre("APRÈS CHAQUE ESSAI (à noter en 2 minutes)");
-  FICHE_ESSAI.forEach(q => para(`•  ${q} : ______________________________`));
+  para("Exercice : ______________________   mieux  /  pareil  /  moins bien");
+  para("Un mot : ____________________________________________");
   y += 3;
 
   // Piste symbolique (option)
