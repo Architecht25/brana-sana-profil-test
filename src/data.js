@@ -34,9 +34,21 @@ export const WHO5_ITEMS = [
 export const WHO5_SCALE = ["Jamais", "De temps en temps", "Moins de la moitié du temps", "Plus de la moitié du temps", "La plupart du temps", "Tout le temps"]; // valeurs 0 à 5
 
 // Activités faisables chez soi (durée en minutes).
+// Proposé sous trois formes de repos : sensoriel, mental et spirituel.
+const BAIN_DE_FORET = { t: "Bain de forêt (mini-guide)", d: 60, guide: [
+  "Choisissez un bois ou un parc que vous connaissez, et prévenez quelqu'un si vous y allez seul(e).",
+  "Téléphone en mode avion ou rangé. Pas de distance ni de performance à atteindre.",
+  "Arrêtez-vous à l'entrée : trois respirations, puis avancez très lentement.",
+  "Un sens à la fois, quelques minutes chacun : ce que vous entendez, voyez, sentez, touchez (sans rien goûter).",
+  "Asseyez-vous 10 minutes au même endroit et laissez venir.",
+  "En sortant, notez en une phrase ce qui vous reste. Restez sur les chemins et regardez si vous avez des tiques.",
+] };
+
 export const ACTIVITES = {
   physique: [
     { t: "Étirements doux au réveil", d: 10 },
+    { t: "Yoga doux (cours ou vidéo), sans forcer", d: 15 },
+    { t: "NSDR / yoga nidra : suivre un enregistrement, allongé(e)", d: 20 },
     { t: "Douche ou bain chaud, sans rien faire d'autre", d: 20 },
     { t: "Marche lente dehors, sans écran", d: 20 },
     { t: "Coucher à heure fixe, 3 soirs dans la semaine", d: 0 },
@@ -45,7 +57,10 @@ export const ACTIVITES = {
     { t: "Cohérence cardiaque : inspirer 5 s, expirer 5 s", d: 5 },
     { t: "Écrire 5 lignes de ce qui tourne dans la tête, avant le coucher", d: 5 },
     { t: "Pause sans programme (niksen) : regarder par la fenêtre", d: 15 },
-    { t: "Écoute guidée de relaxation allongé(e)", d: 15 },
+    { t: "Méditation de pleine conscience : suivre sa respiration, assis(e)", d: 10 },
+    { t: "Méditation guidée « balayage du corps » (body scan)", d: 15 },
+    { t: "Demi-journée de silence, chez soi ou dehors (facultatif)", d: 0 },
+    BAIN_DE_FORET,
   ],
   emotionnel: [
     { t: "Écrire une chose difficile et une chose qui a fait du bien aujourd'hui", d: 5 },
@@ -54,19 +69,23 @@ export const ACTIVITES = {
     { t: "Un moment de douceur choisi (tisane, musique, bain)", d: 20 },
   ],
   social: [
-    { t: "Un repas partagé, sans écran", d: 45 },
+    { t: "Un repas partagé, sans écran, avec un thème de conversation", d: 45 },
     { t: "Voir une personne qui ressource, pas qui épuise", d: 60 },
     { t: "Décliner une rencontre qui pèse, sans se justifier", d: 0 },
     { t: "Un moment seul(e) choisi, sans obligation", d: 30 },
   ],
   sensoriel: [
     { t: "Notifications coupées", d: 120 },
+    BAIN_DE_FORET,
+    { t: "Soirée sans lumière artificielle, ou observer le ciel étoilé", d: 30 },
     { t: "Une heure sans écran en soirée", d: 60 },
     { t: "Marche dans un lieu calme (parc, forêt), sans casque", d: 30 },
     { t: "Yeux fermés, dans le calme", d: 5 },
   ],
   creatif: [
     { t: "Dessiner, écrire ou cuisiner sans but", d: 20 },
+    { t: "Contempler un paysage, assis(e), sans rien faire", d: 30 },
+    { t: "Noter un moment d'émerveillement et ce qui l'a provoqué", d: 5 },
     { t: "Une sortie dans un lieu qui inspire", d: 60 },
     { t: "Un atelier manuel (bricolage, jardinage, cuisine)", d: 60 },
     { t: "Écouter un album en entier, sans rien faire d'autre", d: 40 },
@@ -76,8 +95,19 @@ export const ACTIVITES = {
     { t: "Écrire ce qui a eu du sens cette semaine", d: 10 },
     { t: "Observer la nature sans but", d: 20 },
     { t: "Un geste utile pour quelqu'un, sans attendre de retour", d: 15 },
+    BAIN_DE_FORET,
   ],
 };
+
+export const FICHE_ESSAI = [
+  "Pratique et durée réelle",
+  "Ce qui a marché",
+  "Ce qui n'a pas marché",
+  "Je la garde : oui / non",
+  "Énergie et humeur après",
+];
+
+export const INTERET = ["Pas du tout", "Un peu", "Beaucoup"];
 
 // Formes de repos volontaire, d'après Pang (marche, sieste) et le « deep play ».
 export const PANG = [
