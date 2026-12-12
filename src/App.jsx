@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   DALTON, FREQ, WHO5_ITEMS, WHO5_SCALE, HD_TYPES, MENTION_SYMBOLIQUE, CONTEXTE_CHEMIN,
+  ACTIVITES, FICHE_ESSAI, INTERET,
 } from "./data.js";
 import {
   calcLifeNumber, contexteChemin, classement, niveau, NIVEAU_LABEL, isComplete, prioritesParDefaut,
@@ -246,6 +247,15 @@ function MessageBienEtre({ pct }) {
   );
 }
 
+function Guide({ etapes }) {
+  return (
+    <details style={{ margin: "4px 0 4px 10px", fontSize: 13, color: TXT2, lineHeight: 1.5 }}>
+      <summary style={{ cursor: "pointer", color: BLEU }}>Comment faire</summary>
+      <ol style={{ margin: "6px 0", paddingLeft: 20 }}>{etapes.map(e => <li key={e}>{e}</li>)}</ol>
+    </details>
+  );
+}
+
 function telecharger(nomFichier, objet) {
   const blob = new Blob([JSON.stringify(objet, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -260,6 +270,7 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
   const pct = who5Pourcentage(who5);
   const [priorites, setPriorites] = useState(() => (retest ? baseline.priorites : prioritesParDefaut(answers)));
   const [pdfEtat, setPdfEtat] = useState("idle");
+  const [interet, setInteret] = useState({ numerologie: null, humanDesign: null });
   const symbActif = retest ? baseline.symbolique : symbolique;
 
   // Choisir une forme non retenue remplace la plus ancienne des deux priorités.
@@ -268,7 +279,7 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
   }
   const prioritesValides = priorites;
   const { semaines, piste } = planQuatreSemaines(prioritesValides, symbActif);
-  const fichier = construireFichier({ moment, prenom, answers, who5, priorites: prioritesValides, symbolique: symbActif });
+  const fichier = construireFichier({ moment, prenom, answers, who5, priorites: prioritesValides, symbolique: symbActif, interet });
   const diff = retest ? comparer(baseline, fichier) : null;
 
   function pdf() {
@@ -343,12 +354,33 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
             {s.actions.map((a, i) => (
               <div key={i} style={{ fontSize: 14, color: TXT, lineHeight: 1.5, padding: "3px 0" }}>
                 • {a.t}{a.d ? ` · ${a.d} min` : ""}{a.note ? <span style={{ color: TXT2 }}> — {a.note}</span> : null}
+                {a.guide && <Guide etapes={a.guide} />}
               </div>
             ))}
           </div>
         ))}
         <Mention>Pang : la marche, la sieste et le deep play sont des formes de repos volontaire, qu'on choisit. Nous les tenons pour des pistes, pas pour des prescriptions.</Mention>
       </div>
+
+      <div style={{ marginBottom: 20 }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: BLEU, marginBottom: 8 }}>Toutes les pratiques</div>
+        <p style={{ margin: "0 0 10px", fontSize: 13, color: TXT2 }}>Vous pouvez remplacer une pratique du plan par une autre.</p>
+        {classe.map(x => (
+          <details key={x.id} open={prioritesValides.includes(x.id)} style={{ background: SURF1, borderRadius: 10, padding: "10px 16px", marginBottom: 8 }}>
+            <summary style={{ cursor: "pointer", fontSize: 14, color: TXT }}>{x.emoji} {x.label}</summary>
+            {ACTIVITES[x.id].map(a => (
+              <div key={a.t} style={{ fontSize: 14, color: TXT, lineHeight: 1.5, padding: "3px 0" }}>
+                • {a.t}{a.d ? ` · ${a.d} min` : ""}
+                {a.guide && <Guide etapes={a.guide} />}
+              </div>
+            ))}
+          </details>
+        ))}
+      </div>
+
+      <Carte c={BLEU} bg={SURF1} titre="Après chaque essai, notez en 2 minutes">
+        {FICHE_ESSAI.map(q => <div key={q}>• {q}</div>)}
+      </Carte>
 
       {piste && (
         <div style={{ marginBottom: 20 }}>
@@ -369,6 +401,15 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, onRest
           Re-test à J7 (fin de la semaine 1) et à J28. Téléchargez votre fichier ci-dessous, gardez-le, et rechargez-le au re-test.
         </Carte>
       )}
+
+      <div style={{ margin: "20px 0" }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: SYMB.c, marginBottom: 8 }}>Une question pour finir (facultative)</div>
+        <Likert texte="La numérologie vous intéresse-t-elle ?" options={INTERET} valeur={interet.numerologie}
+          onChange={v => setInteret({ ...interet, numerologie: v })} />
+        <Likert texte="Le Human Design vous intéresse-t-il ?" options={INTERET} valeur={interet.humanDesign}
+          onChange={v => setInteret({ ...interet, humanDesign: v })} />
+        <p style={{ margin: 0, fontSize: 12, color: MUTED }}>Vos réponses vont dans votre fichier : je ne les vois que si vous me l'envoyez.</p>
+      </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
         <Btn onClick={() => telecharger(`brana-sana-${moment}${nomP}.json`, fichier)}>💾 Télécharger mon fichier ({moment})</Btn>

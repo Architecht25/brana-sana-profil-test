@@ -1,4 +1,4 @@
-import { DALTON, MENTION_SYMBOLIQUE } from "./data.js";
+import { DALTON, ACTIVITES, FICHE_ESSAI, MENTION_SYMBOLIQUE } from "./data.js";
 import { classement, niveau, NIVEAU_LABEL, who5Pourcentage, planQuatreSemaines } from "./logic.js";
 
 // Génère le PDF du plan. jsPDF est passé en paramètre (chargé depuis cdnjs par l'app).
@@ -53,6 +53,26 @@ export function genererPdf(jsPDF, { prenom, answers, who5, priorites, symbolique
     s.actions.forEach(a => para(`•  ${a.t}${a.d ? ` (${a.d} min)` : ""}${a.note ? ` — ${a.note}` : ""}`));
     y += 2;
   });
+
+  // Toutes les pratiques des deux priorités, avec les mini-guides
+  titre("TOUTES LES PRATIQUES POUR VOS PRIORITÉS");
+  const imprimes = new Set();
+  priorites.forEach(id => {
+    para(nom(id), { gras: true, taille: 10, couleur: [31, 78, 121] });
+    ACTIVITES[id].forEach(a => {
+      para(`•  ${a.t}${a.d ? ` (${a.d} min)` : ""}`);
+      // Un mini-guide partagé entre deux priorités n'est imprimé qu'une fois.
+      if (a.guide && !imprimes.has(a.t)) {
+        imprimes.add(a.t);
+        a.guide.forEach((etape, i) => para(`      ${i + 1}. ${etape}`, { couleur: [90, 90, 90] }));
+      }
+    });
+    y += 2;
+  });
+
+  titre("APRÈS CHAQUE ESSAI (à noter en 2 minutes)");
+  FICHE_ESSAI.forEach(q => para(`•  ${q} : ______________________________`));
+  y += 3;
 
   // Piste symbolique (option)
   if (piste) {

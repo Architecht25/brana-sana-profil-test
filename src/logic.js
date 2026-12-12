@@ -120,7 +120,7 @@ export function pisteSymbolique(symbolique) {
 
 // ─── Export / import et comparaison ────────────────────────────────────────
 
-export function construireFichier({ moment, prenom, answers, who5, priorites, symbolique }) {
+export function construireFichier({ moment, prenom, answers, who5, priorites, symbolique, interet }) {
   return {
     app: "brana-sana-pilote",
     version: 1,
@@ -133,6 +133,8 @@ export function construireFichier({ moment, prenom, answers, who5, priorites, sy
     symbolique: symbolique?.actif
       ? { actif: true, lifeNumber: symbolique.lifeNumber ?? null, hdType: symbolique.hdType ?? null }
       : { actif: false },
+    // Intérêt déclaré pour les deux thématiques symboliques (null = sans réponse).
+    interet: { numerologie: interet?.numerologie ?? null, humanDesign: interet?.humanDesign ?? null },
   };
 }
 
