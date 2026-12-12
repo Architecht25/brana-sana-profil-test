@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   DALTON, FREQ, WHO5_ITEMS, WHO5_SCALE, HD_TYPES, MENTION_SYMBOLIQUE, CONTEXTE_CHEMIN,
-  ACTIVITES, INTERET,
+  ACTIVITES, INTERET, BILAN,
 } from "./data.js";
 import {
   calcLifeNumber, contexteChemin, classement, niveau, NIVEAU_LABEL, isComplete, prioritesParDefaut,
@@ -9,6 +9,7 @@ import {
 } from "./logic.js";
 import { genererPdf } from "./pdf.js";
 import { Fait, Carnet } from "./Carnet.jsx";
+import { aujourdhui, plusJours, semaineEnCours, dateLisible, fichierAgenda } from "./agenda.js";
 import { lireEtat, garderEtat, lireCarnet, garderCarnet, toutEffacer } from "./stockage.js";
 
 // ─── PALETTE (charte douceur / harmonie) ───────────────────────────────────
@@ -267,8 +268,9 @@ function Guide({ etapes }) {
   );
 }
 
-function telecharger(nomFichier, objet) {
-  const blob = new Blob([JSON.stringify(objet, null, 2)], { type: "application/json" });
+function telecharger(nomFichier, contenu, type = "application/json") {
+  const texte = typeof contenu === "string" ? contenu : JSON.stringify(contenu, null, 2);
+  const blob = new Blob([texte], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = nomFichier; a.click();
@@ -283,6 +285,10 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve,
   const [pdfEtat, setPdfEtat] = useState("idle");
   const [interet, setInteret] = useState(() => sauve?.interet ?? baseline?.interet ?? { numerologie: null, humanDesign: null });
   const [carnet, setCarnet] = useState(lireCarnet);
+  const [bilan, setBilan] = useState(() => sauve?.bilan ?? {});
+  // Jour 0 : celui du premier passage.
+  const [debut] = useState(() => sauve?.debut ?? baseline?.date ?? aujourdhui());
+  const semaine = semaineEnCours(debut);
   const symbActif = retest ? baseline.symbolique : symbolique;
 
   // Choisir une forme non retenue remplace la plus ancienne des deux priorités.
@@ -291,25 +297,25 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve,
   }
   const prioritesValides = priorites;
   const { semaines, piste } = planQuatreSemaines(prioritesValides, symbActif);
-  const fichier = construireFichier({ moment, prenom, answers, who5, priorites: prioritesValides, symbolique: symbActif, interet, carnet });
+  const fichier = construireFichier({ moment, prenom, answers, who5, priorites: prioritesValides, symbolique: symbActif, interet, carnet, bilan });
   const diff = retest ? comparer(baseline, fichier) : null;
 
   // Le plan est gardé sur l'appareil pour le retrouver à la prochaine visite.
   const [garde, setGarde] = useState(true);
   useEffect(() => {
-    setGarde(garderEtat({ prenom, answers, who5, priorites, symbolique: symbActif, baseline, moment, interet }));
-  }, [priorites, interet]);
+    setGarde(garderEtat({ prenom, answers, who5, priorites, symbolique: symbActif, baseline, moment, interet, bilan, debut }));
+  }, [priorites, interet, bilan]);
 
   function majCarnet(c) { setCarnet(c); setGarde(garderCarnet(c)); }
   const ajouter = (exercice, ressenti, mot) =>
     majCarnet([...carnet, { id: Date.now(), date: new Date().toISOString(), exercice, ressenti, mot }]);
 
   // Point de départ d'un re-test : le premier passage, sans le carnet.
-  const depart = baseline ?? { ...fichier, carnet: [] };
+  const depart = baseline ?? { ...fichier, date: debut, carnet: [], bilan: {} };
 
   function pdf() {
     if (!window.jspdf) { setPdfEtat("error"); return; }
-    genererPdf(window.jspdf.jsPDF, { prenom, answers, who5, priorites: prioritesValides, symbolique: symbActif, moment });
+    genererPdf(window.jspdf.jsPDF, { prenom, answers, who5, priorites: prioritesValides, symbolique: symbActif, moment, bilan });
     setPdfEtat("done");
   }
   const nomP = prenom ? `-${prenom.toLowerCase().replace(/\s+/g, "-")}` : "";
@@ -374,9 +380,11 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve,
 
       <div style={{ marginBottom: 20 }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: BLEU, marginBottom: 10 }}>Votre plan de 4 semaines, à la maison</div>
-        {semaines.map(s => (
-          <div key={s.titre} style={{ background: SURF1, borderRadius: 12, padding: "14px 18px", marginBottom: 10 }}>
-            <div style={{ fontSize: 14, fontWeight: 500, color: BLEU, marginBottom: 4 }}>{s.titre}</div>
+        {semaines.map((s, n) => (
+          <details key={s.titre} open={n + 1 === semaine} style={{ border: n + 1 === semaine ? `2px solid ${BLEU}` : "2px solid transparent", background: SURF1, borderRadius: 12, padding: "14px 18px", marginBottom: 10 }}>
+            <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 500, color: BLEU, marginBottom: 4 }}>
+              {s.titre}{n + 1 === semaine ? " · cette semaine" : ""}
+            </summary>
             <p style={{ margin: "0 0 8px", fontSize: 13, color: TXT2, lineHeight: 1.5 }}>{s.consigne}</p>
             {s.actions.map((a, i) => (
               <div key={i} style={{ fontSize: 14, color: TXT, lineHeight: 1.5, padding: "3px 0" }}>
@@ -386,7 +394,7 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve,
                 <Fait exercice={a.t} onAjout={ajouter} />
               </div>
             ))}
-          </div>
+          </details>
         ))}
         <Mention>Pang : la marche, la sieste et le deep play sont des formes de repos volontaire, qu'on choisit. Nous les tenons pour des pistes, pas pour des prescriptions.</Mention>
       </div>
@@ -424,12 +432,30 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve,
       )}
 
       <Carte c={BLEU} bg={SURF1} titre="Rendez-vous">
-        Re-test à J7 (fin de la semaine 1) et à J28. Votre plan et votre carnet restent sur cet appareil ; téléchargez aussi votre fichier pour ne pas les perdre.
+        Re-test le {dateLisible(plusJours(debut, 7))} (jour 7) et le {dateLisible(plusJours(debut, 28))} (jour 28). Votre plan et votre carnet restent sur cet appareil ; téléchargez aussi votre fichier pour ne pas les perdre.
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
           <Btn variante="doux" onClick={() => onRetest(depart, "J7")}>Re-test J7</Btn>
           <Btn variante="doux" onClick={() => onRetest(depart, "J28")}>Re-test J28</Btn>
         </div>
+        <Btn variante="doux" style={{ marginTop: 8 }}
+          onClick={() => telecharger("brana-sana-rendez-vous.ics", fichierAgenda(debut, window.location.origin + window.location.pathname), "text/calendar")}>
+          📅 Ajouter les re-tests à mon agenda
+        </Btn>
       </Carte>
+
+      {moment === "J28" && (
+        <div style={{ margin: "20px 0" }}>
+          <div style={{ fontSize: 13, fontWeight: 500, color: BLEU, marginBottom: 8 }}>Votre bilan des 4 semaines</div>
+          {BILAN.map(b => (
+            <label key={b.id} style={{ display: "block", fontSize: 14, color: TXT, marginBottom: 10 }}>
+              {b.q}
+              <textarea rows={3} value={bilan[b.id] ?? ""} onChange={e => setBilan({ ...bilan, [b.id]: e.target.value })}
+                style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: 10, borderRadius: 10, border: `0.5px solid ${BORDER}`, fontSize: 14, fontFamily: "inherit" }} />
+            </label>
+          ))}
+          <p style={{ margin: 0, fontSize: 12, color: MUTED }}>Écrivez avant de télécharger votre fichier : votre bilan y est ajouté, et je ne le vois que si vous me l'envoyez.</p>
+        </div>
+      )}
 
       <div style={{ margin: "20px 0" }}>
         <div style={{ fontSize: 13, fontWeight: 500, color: SYMB.c, marginBottom: 8 }}>Une question pour finir (facultative)</div>
