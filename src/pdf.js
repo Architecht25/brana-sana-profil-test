@@ -1,4 +1,4 @@
-import { DALTON, ACTIVITES, FICHE_ESSAI, MENTION_SYMBOLIQUE } from "./data.js";
+import { DALTON, ACTIVITES, PANG, FICHE_ESSAI, MENTION_SYMBOLIQUE } from "./data.js";
 import { classement, niveau, NIVEAU_LABEL, who5Pourcentage, planQuatreSemaines } from "./logic.js";
 
 // Génère le PDF du plan. jsPDF est passé en paramètre (chargé depuis cdnjs par l'app).
@@ -62,13 +62,17 @@ export function genererPdf(jsPDF, { prenom, answers, who5, priorites, symbolique
     ACTIVITES[id].forEach(a => {
       para(`•  ${a.t}${a.d ? ` (${a.d} min)` : ""}`);
       // Un mini-guide partagé entre deux priorités n'est imprimé qu'une fois.
-      if (a.guide && !imprimes.has(a.t)) {
+      if ((a.info || a.guide) && !imprimes.has(a.t)) {
         imprimes.add(a.t);
-        a.guide.forEach((etape, i) => para(`      ${i + 1}. ${etape}`, { couleur: [90, 90, 90] }));
+        if (a.info) para(`      ${a.info}`, { couleur: [90, 90, 90] });
+        a.guide?.forEach((etape, i) => para(`      ${i + 1}. ${etape}`, { couleur: [90, 90, 90] }));
       }
     });
     y += 2;
   });
+
+  // Deep play fait partie du plan de tout le monde (semaine 3).
+  PANG.filter(x => x.info).forEach(x => para(`${x.t} : ${x.info}`, { couleur: [90, 90, 90] }));
 
   titre("APRÈS CHAQUE ESSAI (à noter en 2 minutes)");
   FICHE_ESSAI.forEach(q => para(`•  ${q} : ______________________________`));
