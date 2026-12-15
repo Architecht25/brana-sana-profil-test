@@ -124,9 +124,9 @@ export const PANG = [
 
 // Option symbolique : jamais une recommandation de santé.
 export const MENTION_SYMBOLIQUE =
-  "La numérologie et le Human Design ne reposent sur aucune preuve scientifique. " +
-  "Ils sont proposés comme pistes de réflexion et de jeu, pas comme conseils de santé. " +
-  "Votre plan de base n'en dépend pas : vous pouvez les ignorer sans rien perdre.";
+  "La numérologie ne repose sur aucune preuve scientifique. " +
+  "Elle est proposée comme piste de réflexion et de jeu, pas comme conseil de santé. " +
+  "Votre plan de base n'en dépend pas : vous pouvez l'ignorer sans rien perdre.";
 
 // Contexte du chemin de vie. Les « talents » et le « besoin » reprennent, en version courte et
 // reformulée, l'approche de numerostrat (livre « Numérologie » de Lydie Castells et Didier
@@ -152,11 +152,3 @@ export const NUMEROLOGIE = {
   22: { talents: "l'intuition et le goût de bâtir en grand", besoin: "de se surpasser", pratique: "Se déconnecter du projet en cours, une sieste" },
   33: { talents: null, besoin: null, pratique: "Un temps de retrait, une pratique contemplative" }, // pas de texte dans numerostrat
 };
-
-export const HD_TYPES = [
-  { value: "generateur", label: "Générateur", pratique: "Se dépenser dans ce qui plaît, puis une pause courte" },
-  { value: "gen_manifesteur", label: "Générateur Manifesteur", pratique: "Alterner action et pauses courtes" },
-  { value: "manifesteur", label: "Manifesteur", pratique: "Un temps de retrait régulier, en prévenant l'entourage" },
-  { value: "projecteur", label: "Projecteur", pratique: "Des moments seul(e) pour se vider des autres" },
-  { value: "reflecteur", label: "Réflecteur", pratique: "Soigner le lieu et le calme autour de soi" },
-];

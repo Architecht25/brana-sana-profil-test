@@ -14,8 +14,8 @@ Parcours d'un testeur :
 4. **Re-tests à J7 et J28** : le testeur recharge son fichier, repasse le questionnaire et
    voit ce qui a changé.
 
-**Option symbolique** : numérologie et Human Design sont proposés seulement si le testeur le
-demande, avec la mention qu'ils ne reposent sur aucune preuve scientifique. Ils n'influencent
+**Option symbolique** : la numérologie (chemin de vie) est proposée seulement si le testeur le
+demande, avec la mention qu'elle ne repose sur aucune preuve scientifique. Elle n'influence
 pas le plan de base.
 
 ## Respect des données
