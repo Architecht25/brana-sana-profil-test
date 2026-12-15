@@ -1,4 +1,4 @@
-import { DALTON, ACTIVITES, PANG, NUMEROLOGIE, HD_TYPES } from "./data.js";
+import { DALTON, ACTIVITES, PANG, NUMEROLOGIE } from "./data.js";
 
 // ─── Chemin de vie (« 1ère racine ») ───────────────────────────────────────
 // Même méthode que numerostrat (Numerology::Calculator.first_root) : on additionne le jour,
@@ -113,8 +113,6 @@ export function pisteSymbolique(symbolique) {
   const lignes = [];
   const num = NUMEROLOGIE[symbolique.lifeNumber];
   if (num) lignes.push({ source: `Numérologie · chemin de vie ${symbolique.lifeNumber}`, contexte: contexteChemin(symbolique.lifeNumber), pratique: num.pratique });
-  const hd = HD_TYPES.find(t => t.value === symbolique.hdType);
-  if (hd) lignes.push({ source: `Human Design · ${hd.label}`, pratique: hd.pratique });
   return lignes.length ? lignes : null;
 }
 
@@ -131,10 +129,10 @@ export function construireFichier({ moment, prenom, answers, who5, priorites, sy
     who5,
     priorites,
     symbolique: symbolique?.actif
-      ? { actif: true, lifeNumber: symbolique.lifeNumber ?? null, hdType: symbolique.hdType ?? null }
+      ? { actif: true, lifeNumber: symbolique.lifeNumber ?? null }
       : { actif: false },
-    // Intérêt déclaré pour les deux thématiques symboliques (null = sans réponse).
-    interet: { numerologie: interet?.numerologie ?? null, humanDesign: interet?.humanDesign ?? null },
+    // Intérêt déclaré pour la numérologie (null = sans réponse).
+    interet: { numerologie: interet?.numerologie ?? null },
     carnet: carnet ?? [],
     bilan: bilan ?? {},
   };

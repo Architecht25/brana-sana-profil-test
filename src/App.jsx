@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  DALTON, FREQ, WHO5_ITEMS, WHO5_SCALE, HD_TYPES, MENTION_SYMBOLIQUE, CONTEXTE_CHEMIN,
+  DALTON, FREQ, WHO5_ITEMS, WHO5_SCALE, MENTION_SYMBOLIQUE, CONTEXTE_CHEMIN,
   ACTIVITES, INTERET, BILAN,
 } from "./data.js";
 import {
@@ -207,11 +207,11 @@ function Who5({ who5, setWho5, onNext, onBack }) {
 }
 
 function Symbolique({ symb, setSymb, onNext, onBack }) {
-  const { actif, birthdate, hdType } = symb;
+  const { actif, birthdate } = symb;
   const set = patch => setSymb({ ...symb, ...patch });
   return (
     <div>
-      <Titre emoji="🔮" titre="Un regard symbolique ? (facultatif)" sous="Vous pouvez ajouter à votre plan une piste issue de la numérologie ou du Human Design." />
+      <Titre emoji="🔮" titre="Un regard symbolique ? (facultatif)" sous="Vous pouvez ajouter à votre plan une piste issue de la numérologie." />
       <Carte c={SYMB.c} bg={SYMB.bg} titre="À savoir">{MENTION_SYMBOLIQUE}</Carte>
       <div style={{ display: "flex", gap: 10, margin: "16px 0" }}>
         <Btn variante={actif ? "doux" : "plein"} onClick={() => set({ actif: false })} style={{ flex: 1 }}>Non merci</Btn>
@@ -228,12 +228,6 @@ function Symbolique({ symb, setSymb, onNext, onBack }) {
               <div style={{ fontSize: 12, color: TXT2 }}>{CONTEXTE_CHEMIN}</div>
             </Carte>
           )}
-          <label style={{ display: "block", fontSize: 14, color: TXT2, marginBottom: 6 }}>Type Human Design <span style={{ color: MUTED }}>(si vous le connaissez)</span></label>
-          <select value={hdType} onChange={e => set({ hdType: e.target.value })}
-            style={{ width: "100%", padding: 12, borderRadius: 10, border: `0.5px solid ${BORDER}`, fontSize: 15, background: SURF2 }}>
-            <option value="">Je ne le connais pas</option>
-            {HD_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
         </div>
       )}
       <div style={{ display: "flex", gap: 10 }}>
@@ -287,7 +281,7 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve,
   const pct = who5Pourcentage(who5);
   const [priorites, setPriorites] = useState(() => sauve?.priorites ?? (retest ? baseline.priorites : prioritesParDefaut(answers)));
   const [pdfEtat, setPdfEtat] = useState("idle");
-  const [interet, setInteret] = useState(() => sauve?.interet ?? baseline?.interet ?? { numerologie: null, humanDesign: null });
+  const [interet, setInteret] = useState(() => sauve?.interet ?? baseline?.interet ?? { numerologie: null });
   const [carnet, setCarnet] = useState(lireCarnet);
   const [bilan, setBilan] = useState(() => sauve?.bilan ?? {});
   // Jour 0 : celui du premier passage.
@@ -465,8 +459,6 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve,
         <div style={{ fontSize: 13, fontWeight: 500, color: SYMB.c, marginBottom: 8 }}>Une question pour finir (facultative)</div>
         <Likert texte="La numérologie vous intéresse-t-elle ?" options={INTERET} valeur={interet.numerologie}
           onChange={v => setInteret({ ...interet, numerologie: v })} />
-        <Likert texte="Le Human Design vous intéresse-t-il ?" options={INTERET} valeur={interet.humanDesign}
-          onChange={v => setInteret({ ...interet, humanDesign: v })} />
         <p style={{ margin: 0, fontSize: 12, color: MUTED }}>Vos réponses vont dans votre fichier : je ne les vois que si vous me l'envoyez.</p>
       </div>
 
@@ -485,7 +477,7 @@ function Resultats({ prenom, answers, who5, symbolique, baseline, moment, sauve,
 
 // ─── Application ───────────────────────────────────────────────────────────
 
-const VIDE_SYMB = { actif: false, birthdate: "", hdType: "" };
+const VIDE_SYMB = { actif: false, birthdate: "" };
 
 export default function BranaSanaApp() {
   const [sauve, setSauve] = useState(lireEtat);
@@ -532,7 +524,7 @@ export default function BranaSanaApp() {
   }
 
   const symbolique = sauve ? sauve.symbolique : symb.actif
-    ? { actif: true, lifeNumber: calcLifeNumber(symb.birthdate), hdType: symb.hdType || null }
+    ? { actif: true, lifeNumber: calcLifeNumber(symb.birthdate) }
     : { actif: false };
 
   return (
